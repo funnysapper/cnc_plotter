@@ -26,6 +26,7 @@ export default function ImportScreen() {
   const [statusLine, setStatusLine] = useState('');
   const [webViewReady, setWebViewReady] = useState(false);
   const [threshold, setThreshold] = useState(0);  // 0 = Auto (Otsu) — best default
+  const [mode, setMode] = useState('centerline'); // 'centerline' or 'outline'
   const [webViewKey, setWebViewKey] = useState(0);
   const [binaryPreview, setBinaryPreview] = useState(null);
   const webViewRef = useRef(null);
@@ -180,6 +181,32 @@ export default function ImportScreen() {
 
           {!tracing && (
             <>
+              <Text style={styles.thresholdLabel}>Trace mode</Text>
+              <View style={styles.thresholdRow}>
+                <Pressable
+                  style={[styles.thresholdChip, mode === 'centerline' && styles.thresholdChipActive]}
+                  onPress={() => setMode('centerline')}
+                >
+                  <Text style={[styles.thresholdChipText, mode === 'centerline' && styles.thresholdChipTextActive]}>
+                    Centerline
+                  </Text>
+                  <Text style={[styles.modeSubtext, mode === 'centerline' && styles.modeSubtextActive]}>
+                    for sketches
+                  </Text>
+                </Pressable>
+                <Pressable
+                  style={[styles.thresholdChip, mode === 'outline' && styles.thresholdChipActive]}
+                  onPress={() => setMode('outline')}
+                >
+                  <Text style={[styles.thresholdChipText, mode === 'outline' && styles.thresholdChipTextActive]}>
+                    Outline
+                  </Text>
+                  <Text style={[styles.modeSubtext, mode === 'outline' && styles.modeSubtextActive]}>
+                    for logos
+                  </Text>
+                </Pressable>
+              </View>
+
               <Text style={styles.thresholdLabel}>
                 Detail level {threshold === 0 ? '(Auto)' : `(threshold ${threshold})`}
               </Text>
@@ -255,7 +282,7 @@ export default function ImportScreen() {
             <WebView
               key={webViewKey}
               ref={webViewRef}
-              source={{ html: buildTracerHtml(image.dataUrl, { threshold }) }}
+              source={{ html: buildTracerHtml(image.dataUrl, { threshold, mode }) }}
               onMessage={onWebViewMessage}
               javaScriptEnabled
               domStorageEnabled
@@ -356,6 +383,15 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   thresholdChipTextActive: {
+    color: '#0d1117',
+  },
+  modeSubtext: {
+    color: '#6b7280',
+    fontSize: 9,
+    marginTop: 2,
+    fontStyle: 'italic',
+  },
+  modeSubtextActive: {
     color: '#0d1117',
   },
 
